@@ -21,9 +21,12 @@
 | `analysis/`, `extensions/`, `report/` | B |
 | `editing/` | C |
 | `detector/` | D |
+| `common/poses.py`, `common/paths.py` | A |
+| `common/io.py`, `common/eval.py`, `tests/` | B |
 | `results/` | tutti (solo CSV/JSON di metriche) |
 
 ## Esperimenti riproducibili
+- Gli artefatti condivisi si leggono e scrivono **solo** con `common/` (vedi `docs/DATA_CONTRACT.md`). Prima di ogni PR: `python -m pytest`.
 - Ogni esperimento si lancia da uno script o notebook con seed esplicito.
 - Le metriche finiscono in `results/` nel formato del contratto; le figure del report si generano dagli script.
 - Su Colab: un oggetto alla volta, salvataggio su Drive dopo ogni step.

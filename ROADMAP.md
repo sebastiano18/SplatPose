@@ -198,7 +198,7 @@ Se M1 arriva entro sab 6 dic: M3 → 18 dic, consegna possibile attorno al **30 
 - [ ] Drive condiviso con la struttura di `docs/DATA_CONTRACT.md`, Overleaf
 - [ ] Ognuno verifica di avere accesso a Colab (o GPU NVIDIA + WSL2)
 - [ ] Tutti leggono il paper e la consegna; ognuno legge i paper legati alla sua parte (A/B: 3DGS, PAD; C: 3DGS; D: PatchCore, CutPaste, DRAEM)
-- [ ] Rivedere e approvare insieme `docs/DATA_CONTRACT.md`
+- [x] Rivedere e approvare insieme `docs/DATA_CONTRACT.md` (v1, implementato in `common/`)
 
 ---
 
@@ -209,3 +209,4 @@ Se M1 arriva entro sab 6 dic: M3 → 18 dic, consegna possibile attorno al **30 
 | 2026-12-02 | Ruoli sorteggiati: A Federico, B Marco, C Sebastiano, D Gabriele | Assegnazione casuale |
 | 2026-12-02 | Classi: Unicorn, Mallard, Owl, Cat | Le stesse della tabella d'esempio della consegna |
 | 2026-12-02 | Estensione principale: DINOv2; VGGT/MASt3R come stretch | DINOv2 riusa gli artefatti già salvati ed è richiesto sia nel confronto fisso sia nella testa |
+| 2026-12-02 | Contratto dati v1 approvato: pose c2w Blender, salvataggio 400 / valutazione 224, maschere soft con soglia 0.5 e minimo 50 px, ref con jitter pre-calcolato, mappe grezze + evaluate() unica, score = max, split 80/20 per edit_id | Evitare bug silenziosi fra i workstream e rendere equo il confronto della Tab. 2 |
