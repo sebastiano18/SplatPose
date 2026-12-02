@@ -381,3 +381,16 @@ pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,cuda,c++,linux,visualstudiocode,pycharm
  
+
+# --- Progetto AML 2026 ---
+# Dati, splat, dataset sintetici e checkpoint stanno sul Drive condiviso (docs/DATA_CONTRACT.md)
+data/
+splats/
+runs/
+synthetic/
+output/
+*.ply
+*.npy
+*.npz
+PAD_utils/model/
+.ipynb_checkpoints/
