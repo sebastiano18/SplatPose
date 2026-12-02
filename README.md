@@ -1,3 +1,5 @@
+> **Progetto AML 2026-27** — questa è la nostra fork di SplatPose. Piano di lavoro: [ROADMAP.md](ROADMAP.md) · Formati condivisi: [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md) · Workflow: [CONTRIBUTING.md](CONTRIBUTING.md)
+
 # SplatPose & Detect: Pose-Agnostic 3D Anomaly Detection 
 
 This is the official code to the paper 
