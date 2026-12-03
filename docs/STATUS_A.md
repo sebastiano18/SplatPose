@@ -47,6 +47,15 @@ Il notebook condiviso può essere modificato da tutti gli utenti con permesso Ed
 
 
 
+### Verifica degli artefatti condivisi — 3 dicembre 2026
+
+Eseguito in Colab un controllo in sola lettura delle directory `splats/`, `runs/`, `synthetic/` e `detector/`.
+
+- Tutte e quattro le directory esistono, ma risultano vuote.
+- Non sono quindi disponibili splat, run, dataset sintetici o artefatti detector già prodotti nel Drive condiviso.
+
+**Esito:** al momento non risultano artefatti di esperimenti precedenti recuperabili da queste directory. La produzione degli artefatti dipende dall'arrivo dei dati e dall'avvio della pipeline.
+
 ### Verifica effettiva del Drive condiviso — 3 dicembre 2026
 
 Eseguito in Colab un controllo in sola lettura della struttura sotto `SPLATPOSE_ROOT`.
