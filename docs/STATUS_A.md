@@ -2,7 +2,7 @@
 
 **Data:** 3 dicembre 2026  
 **Branch:** `a/A1-colab-environment` (derivato da `setup/roadmap`)  
-**Stato generale:** ambiente Colab verificato; prima esecuzione end-to-end con i dati MAD-Sim non ancora avviata.
+**Stato generale:** ambiente Colab su Tesla T4 predisposto e compilazione delle estensioni CUDA completata con successo. La prima esecuzione end-to-end con i dati MAD-Sim non è ancora avviata.
 
 ## 1. Attività completate da Federico
 
@@ -13,8 +13,11 @@
 - Verificata la disponibilità di CUDA e la capability 7.5 della T4.
 - Compilata `diff-gaussian-rasterization`. Per risolvere l'errore di compilazione relativo a `std::uintptr_t`, `uint32_t` e `uint64_t`, è stato necessario aggiungere l'include `<cstdint>` e le dichiarazioni dei tipi a dimensione fissa in `rasterizer_impl.h`.
 - Compilata anche `simple-knn`.
-- Superato lo smoke test CUDA: import del rasterizer e chiamata dell'operazione `distCUDA2` su tensori CUDA.
+- Superato lo smoke test CUDA precedente: import del rasterizer e chiamata dell'operazione `distCUDA2` su tensori CUDA.
+- **Eseguita nuovamente la cella 5 aggiornata del notebook il 3 dicembre 2026:** output `TORCH_CUDA_ARCH_LIST = 7.5`, `PyTorch CUDA = 13.0` e `Compilazione terminata.`. Entrambe le estensioni sono state compilate senza errori.
 - Eseguito `pytest -q`: la cella si è conclusa con codice di uscita 0.
+
+**Da fare ancora:** eseguire il controllo finale degli import dopo l'ultima esecuzione della cella 5. La compilazione riuscita è un buon esito, ma il controllo finale confermerà che i moduli sono importabili nel runtime corrente.
 
 ### Notebook e Drive condiviso
 
@@ -22,6 +25,20 @@
 - Collegato il Drive condiviso e impostato `SPLATPOSE_ROOT=/content/drive/MyDrive/SplatPose_shared`.
 - Verificato che `common.paths.root()` restituisca la root condivisa e che le classi configurate siano `02Unicorn`, `03Mallard`, `07Owl`, `16Cat`.
 - Generato uno snapshot dell'ambiente (`colab_runtime_freeze.txt` e `colab_runtime.json`) nella cartella locale `/content/SplatPose/envs/`. Lo snapshot non è ancora stato copiato nel Drive condiviso.
+
+### Istruzioni per il team: come usare il notebook Colab condiviso
+
+Il notebook è un documento condiviso, ma **ogni persona avvia il proprio runtime Colab**. Non si condivide la stessa GPU, RAM o sessione Python.
+
+1. Aprire la cartella `SplatPose_shared` condivisa su Google Drive e aprire `00_setup_colab_splatpose.ipynb` con Google Colab.
+2. Se la cartella condivisa non compare sotto `Il mio Drive`, aggiungerla come collegamento a `Il mio Drive`; in alternativa, usare nel notebook il percorso effettivo con cui è montata.
+3. In Colab, scegliere un runtime con GPU (Runtime → Cambia tipo di runtime → GPU) e premere **Connetti**.
+4. Eseguire le celle del notebook dall'alto verso il basso, seguendo le istruzioni. Ciascuno deve autorizzare il montaggio del proprio Drive: questo dà accesso alla cartella condivisa, non crea una seconda copia dei dati.
+5. La cella 5 compila le estensioni CUDA nel runtime personale. Anche se Federico l'ha già eseguita, Marco, Sebastiano e Gabriele devono eseguirla nei rispettivi runtime: le librerie compilate nella sessione di Federico non vengono trasferite nelle loro sessioni.
+6. Dopo un reset o una nuova sessione Colab, le dipendenze e le estensioni presenti solo nel runtime potrebbero dover essere reinstallate/ricompilate; seguire nuovamente le celle di setup.
+7. Salvare dataset, checkpoint e risultati nella cartella Drive condivisa secondo il contratto dati. Evitare di sovrascrivere o cancellare gli artefatti degli altri; concordare nomi distinti per run ed esperimenti.
+
+Il notebook condiviso può essere modificato da tutti gli utenti con permesso Editor: coordinare le modifiche alle celle comuni. Il codice sorgente resta versionato su GitHub; Drive è l'archivio condiviso per dati e artefatti di grandi dimensioni.
 
 ## 2. Analisi della pipeline e punti da sistemare
 
@@ -69,7 +86,7 @@ Queste sono le attività previste dalla roadmap e le dipendenze che servono al w
 
 ## 4. Prossimi passi del ruolo A
 
-1. Ripulire il notebook: mantenere una sola cella di compilazione CUDA, con controllo/patch documentata di `rasterizer_impl.h`, ed eliminare la vecchia cella di compilazione che ha prodotto il primo errore.
+1. Eseguire il controllo finale degli import CUDA dopo l'ultima compilazione della cella 5.
 2. Verificare in Colab la struttura effettiva del repository e del Drive, senza avviare training.
 3. Allineare gli entry point e `pose_estimation.py` alle funzioni di `common.paths` e al contratto dati.
 4. Rendere espliciti il percorso del dataset, il checkpoint LoFTR, la cartella dello splat e il numero di iterazione dello splat, evitando percorsi relativi impliciti e valori fissi non configurabili.
@@ -78,6 +95,8 @@ Queste sono le attività previste dalla roadmap e le dipendenze che servono al w
 
 ## 5. Stato delle dipendenze
 
+- **Completato da A:** setup CUDA nel runtime personale e compilazione delle due estensioni tramite la cella 5 aggiornata.
+- **Da verificare da A:** controllo finale degli import dopo l'ultima compilazione.
 - **Autonomo per A:** pulizia notebook, analisi e correzione dei percorsi, controlli statici e test che non richiedono i dati.
 - **In attesa di Marco:** disponibilità di MAD-Sim e del checkpoint LoFTR sul Drive condiviso.
 - **Non ancora completato:** training 3DGS, stima pose e valutazione end-to-end su `02Unicorn`.
