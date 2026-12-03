@@ -123,6 +123,8 @@ return_dict = evaluate_pose_estimation(
     model_dir_location=str(result_dir),
     k=int(config["k"]),
     verbose=True,
+    data_dir=paths.mad_subsets_dir() / "0.8_0",
+    iteration=int(config["3dgs_iters"]),
 )
 
 translation_errors = return_dict["translation_error"]
