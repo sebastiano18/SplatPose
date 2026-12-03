@@ -79,6 +79,20 @@ Eseguito in Colab un controllo in sola lettura della struttura sotto `SPLATPOSE_
 
 **Esito:** i percorsi sono corretti, ma i dati richiesti non sono ancora stati caricati nel Drive condiviso. Non avviare training o pose estimation su dati reali finché MAD-Sim e il checkpoint richiesto non saranno disponibili. La disponibilità di `MAD-Sim_3dgs` e `MAD-Sim_Subsets` va verificata dopo il caricamento/preparazione da parte di Marco.
 
+### Verifica strutturale dei dataset e dei subset — 3 dicembre 2026
+
+Verificato in Colab il contenuto del Drive condiviso.
+
+- `MAD-Sim`: 14.760 file, circa 0,992 GB; per le quattro classi del progetto sono presenti `train/good`, `test/`, `ground_truth/` e `transforms.json`.
+- `MAD-Sim_3dgs`: 888 file, circa 0,115 GB; tutte le quattro classi contengono `train/`, `test/`, `transforms_train.json` e `transforms_test.json`.
+- `MAD-Sim_Subsets`: 6.288 file, circa 0,486 GB; presenti `0.2_0` e `0.5_0`, ciascuno con `pose/` e `ano/` per tutte le quattro classi. Nel ramo `pose/<classe>/` sono presenti `train/`, `test/`, `transforms_train.json`, `transforms_test.json`; nel ramo `ano/<classe>/` sono presenti `ground_truth/`, `test/`, `train/`, `transforms.json`.
+- `data/loftr/indoor_ds_new.ckpt`: presente, circa 0,043 GB.
+- `data/test_index/`: presenti i quattro CSV di classe.
+
+**Discrepanza da risolvere prima della pose estimation:** il codice del branch usa `MAD-Sim_Subsets/0.8_0/pose` e `evaluate_pose_estimation` usa `0.8_0`. La versione corrente di `prepare_subset_lego_ad.py` imposta `splits_to_train = [0.8]` e `n_runs = 1`; il parametro è la frazione di immagini originali `train/good` selezionate per il training, mentre il resto va nel test. Il Drive contiene invece solo `0.2_0` e `0.5_0`, non `0.8_0`.
+
+Non sostituire automaticamente `0.8_0` con `0.5_0`: prima chiedere a Marco se `0.8_0` è ancora in preparazione o se il gruppo ha deciso un diverso split sperimentale. Non rigenerare il subset senza coordinamento, perché lo script effettua una selezione casuale e la riproducibilità dello split va concordata.
+
 ### Ispezione diretta della root Drive condivisa — 3 dicembre 2026
 
 Eseguita un'ulteriore ispezione in sola lettura della root configurata in `SPLATPOSE_ROOT`.
