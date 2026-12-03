@@ -56,6 +56,17 @@ Eseguito in Colab un controllo in sola lettura delle directory `splats/`, `runs/
 
 **Esito:** al momento non risultano artefatti di esperimenti precedenti recuperabili da queste directory. La produzione degli artefatti dipende dall'arrivo dei dati e dall'avvio della pipeline.
 
+### Verifica del branch aggiornato in Colab — 3 dicembre 2026
+
+Per non sovrascrivere il runtime precedente, è stato clonato il repository del progetto in `/content/SplatPose-A1`, sul branch `a/A1-colab-environment`. Il precedente clone `/content/SplatPose` è stato lasciato intatto: contiene 7 commit locali non pubblicati, modifiche locali ai submodule CUDA e gli snapshot `envs/colab_runtime.json` e `envs/colab_runtime_freeze.txt`.
+
+Sul clone aggiornato:
+- `python -m compileall -q train_and_render.py train_and_pose_est.py pose_estimation.py utils_pose_est.py common`: completato senza errori.
+- `python -m pytest -q`: **18 passed in 7.69s**.
+- Il controllo dei percorsi tramite `common.paths` ha confermato che MAD-Sim originale, MAD-Sim_3dgs, MAD-Sim_Subsets e checkpoint LoFTR non esistono attualmente nei percorsi attesi sul Drive condiviso.
+
+**Esito:** verifiche statiche e test automatici superati sul branch aggiornato. La pipeline end-to-end resta bloccata dalla mancanza dei dati e del checkpoint. La compilazione CUDA era stata verificata nel runtime precedente `/content/SplatPose`; non è ancora stata ripetuta nel nuovo clone `/content/SplatPose-A1`.
+
 ### Verifica effettiva del Drive condiviso — 3 dicembre 2026
 
 Eseguito in Colab un controllo in sola lettura della struttura sotto `SPLATPOSE_ROOT`.
@@ -137,7 +148,7 @@ Non è stata introdotta una modifica artificiale a `pose_estimation.py`: il comp
 - **Completato da A a livello di codice:** allineamento di `train_and_pose_est.py` e `train_and_render.py` ai percorsi del contratto dati, con destinazioni splat sotto `splats/<run>/<classe>/` e iterazione esplicita nella chiamata a pose estimation.
 - **Verificato da A:** `pose_estimation.py` usa già i percorsi MAD-Sim centralizzati, supporta dataset e iterazione espliciti e controlla la presenza di dataset e PLY.
 - **Completato da A a livello di codice:** centralizzazione del percorso del checkpoint LoFTR in `utils_pose_est.py` con override esplicito e controllo di esistenza.
-- **Da verificare in Colab:** sintassi/import dei file aggiornati e test automatici dopo il pull del branch.
+- **Completato in Colab sul branch aggiornato:** compilazione sintattica dei file aggiornati senza errori e suite automatica completa (18 passed in 7.69s).
 - **In attesa di Marco:** caricamento di MAD-Sim e del checkpoint LoFTR sul Drive condiviso; preparazione e conferma della struttura degli output `MAD-Sim_3dgs` e dei subset. Il controllo Colab del 3 dicembre ha confermato che queste cartelle non sono ancora presenti.
 - **Non ancora completato:** training 3DGS, stima pose e valutazione end-to-end su `02Unicorn`.
 
