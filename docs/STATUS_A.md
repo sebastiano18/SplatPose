@@ -2,7 +2,7 @@
 
 **Data:** 3 dicembre 2026  
 **Branch:** `a/A1-colab-environment` (derivato da `setup/roadmap`)  
-**Stato generale:** ambiente Colab su Tesla T4 predisposto e compilazione delle estensioni CUDA completata con successo. La prima esecuzione end-to-end con i dati MAD-Sim non è ancora avviata.
+**Stato generale:** ambiente Colab su Tesla T4 predisposto; estensioni CUDA compilate e verificate; percorsi centralizzati verificati con test automatici. La prima esecuzione end-to-end con i dati MAD-Sim non è ancora avviata.
 
 ## 1. Attività completate da Federico
 
@@ -13,21 +13,23 @@
 - Verificata la disponibilità di CUDA e la capability 7.5 della T4.
 - Compilata `diff-gaussian-rasterization`. Per risolvere l'errore di compilazione relativo a `std::uintptr_t`, `uint32_t` e `uint64_t`, è stato necessario aggiungere l'include `<cstdint>` e le dichiarazioni dei tipi a dimensione fissa in `rasterizer_impl.h`.
 - Compilata anche `simple-knn`.
-- Superato lo smoke test CUDA precedente: import del rasterizer e chiamata dell'operazione `distCUDA2` su tensori CUDA.
-- **Eseguita nuovamente la cella 5 aggiornata del notebook il 3 dicembre 2026:** output `TORCH_CUDA_ARCH_LIST = 7.5`, `PyTorch CUDA = 13.0` e `Compilazione terminata.`. Entrambe le estensioni sono state compilate senza errori.
-- Eseguito `pytest -q`: la cella si è conclusa con codice di uscita 0.
-- **Superata anche la verifica finale dopo l'ultima compilazione:** GPU `Tesla T4`, CUDA `13.0`, import di `diff_gaussian_rasterization` e `simple_knn._C` riusciti, operazione `simple_knn_cuda.distCUDA2` su tensore CUDA completata e shape verificata `(32,)`.
+- Superato lo smoke test CUDA: import del rasterizer e chiamata dell'operazione `distCUDA2` su tensori CUDA.
+- Eseguita la cella 5 aggiornata del notebook il 3 dicembre 2026: `TORCH_CUDA_ARCH_LIST = 7.5`, `PyTorch CUDA = 13.0` e `Compilazione terminata.`.
+- Superata la verifica finale: GPU `Tesla T4`, CUDA `13.0`, import di `diff_gaussian_rasterization` e `simple_knn._C` riusciti, operazione `simple_knn_cuda.distCUDA2` su tensore CUDA completata con shape `(32,)`.
 
 **Esito:** setup CUDA di base verificato nel runtime Colab personale di Federico. Questo non certifica ancora il setup sui runtime degli altri collaboratori, che dovranno eseguire autonomamente le celle di setup.
 
-### Notebook e Drive condiviso
+### Notebook, Drive condiviso e percorsi
 
 - Preparato il notebook `00_setup_colab_splatpose.ipynb` per diagnostica, clone del branch, collegamento a Drive, installazione delle sole dipendenze mancanti, compilazione e verifica delle estensioni.
 - Collegato il Drive condiviso e impostato `SPLATPOSE_ROOT=/content/drive/MyDrive/SplatPose_shared`.
 - Verificato che `common.paths.root()` restituisca la root condivisa e che le classi configurate siano `02Unicorn`, `03Mallard`, `07Owl`, `16Cat`.
 - Esteso `common/paths.py` con funzioni centralizzate per `data/`, `MAD-Sim_3dgs/`, `MAD-Sim_Subsets/` e `data/loftr/indoor_ds_new.ckpt`, mantenendo `mad_dir()` per il dataset originale.
-- Aggiunto in `tests/test_common.py` un test che controlla i percorsi restituiti dalle nuove funzioni usando una root temporanea. Il test è stato scritto ma non ancora eseguito.
+- Verificato in Colab che Python carichi il modulo corretto da `/content/SplatPose/common/paths.py` e che le quattro funzioni restituiscano i percorsi attesi sotto `SPLATPOSE_ROOT`.
+- **Eseguito il 3 dicembre 2026 `python -m pytest tests/test_common.py -q`: 18 passed in 6.98s.** I test del modulo `common.paths` sono quindi superati.
 - Generato uno snapshot dell'ambiente (`colab_runtime_freeze.txt` e `colab_runtime.json`) nella cartella locale `/content/SplatPose/envs/`. Lo snapshot non è ancora stato copiato nel Drive condiviso.
+
+**Nota:** la verifica dei percorsi e i test non dimostrano che dataset e checkpoint esistano già sul Drive; la loro presenza e integrità devono ancora essere controllate.
 
 ### Istruzioni per il team: come usare il notebook Colab condiviso
 
@@ -56,13 +58,11 @@ Sono emerse queste differenze rispetto al contratto dati:
 5. `utils_pose_est.pose_retrieval_loftr()` carica il checkpoint da `PAD_utils/model/indoor_ds_new.ckpt` e istanzia/carica LoFTR all'interno della funzione chiamata per ogni immagine.
 6. Questi percorsi non sono ancora instradati in modo uniforme attraverso `SPLATPOSE_ROOT` e le funzioni di `common.paths`.
 
-Il contratto dati, invece, prevede che MAD-Sim e il checkpoint LoFTR siano nel Drive condiviso sotto `data/`, gli splat sotto `splats/<run>/<classe>/` e i risultati SplatPose sotto `runs/<run>/<classe>/`.
+Il contratto dati prevede MAD-Sim e il checkpoint LoFTR nel Drive condiviso sotto `data/`, gli splat sotto `splats/<run>/<classe>/` e i risultati SplatPose sotto `runs/<run>/<classe>/`.
 
 **Conseguenza:** non avviare ancora il training. Prima occorre concordare e implementare il passaggio esplicito dei percorsi, mantenendo compatibilità con il contratto dati.
 
 ## 3. Attività richieste o utili agli altri ruoli
-
-Queste sono le attività previste dalla roadmap e le dipendenze che servono al workstream A.
 
 ### Marco — Ruolo B
 
@@ -89,7 +89,7 @@ Queste sono le attività previste dalla roadmap e le dipendenze che servono al w
 
 ## 4. Prossimi passi del ruolo A
 
-1. Eseguire i test aggiornati di `common.paths` e verificare in Colab la struttura effettiva del repository e del Drive, senza avviare training.
+1. Verificare la presenza effettiva e la struttura dei dataset e del checkpoint sul Drive condiviso, senza avviare training finché i dati necessari non sono disponibili.
 2. Allineare gli entry point e `pose_estimation.py` alle funzioni di `common.paths` e al contratto dati.
 3. Rendere espliciti il percorso del dataset, il checkpoint LoFTR, la cartella dello splat e il numero di iterazione dello splat, evitando percorsi relativi impliciti e valori fissi non configurabili.
 4. Copiare lo snapshot dell'ambiente nel Drive condiviso, se utile al team, senza inserire nel repository dataset, checkpoint, splat o immagini generate.
@@ -97,9 +97,10 @@ Queste sono le attività previste dalla roadmap e le dipendenze che servono al w
 
 ## 5. Stato delle dipendenze
 
-- **Completato da A:** setup CUDA nel runtime personale e compilazione delle due estensioni tramite la cella 5 aggiornata.
-- **Autonomo per A:** pulizia notebook, analisi e correzione dei percorsi, controlli statici e test che non richiedono i dati.
-- **In attesa di Marco:** disponibilità di MAD-Sim e del checkpoint LoFTR sul Drive condiviso.
+- **Completato da A:** setup CUDA nel runtime personale, compilazione e verifica delle due estensioni.
+- **Completato da A:** estensione di `common.paths.py`, verifica dei percorsi in Colab e test automatici `tests/test_common.py` (18 passed).
+- **Autonomo per A:** allineamento degli entry point e di `pose_estimation.py` ai percorsi centralizzati; controlli statici e test che non richiedono i dati.
+- **In attesa di Marco:** disponibilità di MAD-Sim e del checkpoint LoFTR sul Drive condiviso; struttura effettiva degli output `MAD-Sim_3dgs` e dei subset.
 - **Non ancora completato:** training 3DGS, stima pose e valutazione end-to-end su `02Unicorn`.
 
-> Questo aggiornamento documenta soltanto ciò che è stato verificato e le attività pianificate. La compilazione delle estensioni e il superamento dei test non equivalgono alla riproduzione end-to-end di SplatPose.
+> Questo aggiornamento documenta soltanto ciò che è stato verificato e le attività pianificate. La compilazione delle estensioni e il superamento dei test dei percorsi non equivalgono alla riproduzione end-to-end di SplatPose.
