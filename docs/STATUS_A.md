@@ -16,8 +16,9 @@
 - Superato lo smoke test CUDA precedente: import del rasterizer e chiamata dell'operazione `distCUDA2` su tensori CUDA.
 - **Eseguita nuovamente la cella 5 aggiornata del notebook il 3 dicembre 2026:** output `TORCH_CUDA_ARCH_LIST = 7.5`, `PyTorch CUDA = 13.0` e `Compilazione terminata.`. Entrambe le estensioni sono state compilate senza errori.
 - Eseguito `pytest -q`: la cella si è conclusa con codice di uscita 0.
+- **Superata anche la verifica finale dopo l'ultima compilazione:** GPU `Tesla T4`, CUDA `13.0`, import di `diff_gaussian_rasterization` e `simple_knn._C` riusciti, operazione `simple_knn_cuda.distCUDA2` su tensore CUDA completata e shape verificata `(32,)`.
 
-**Da fare ancora:** eseguire il controllo finale degli import dopo l'ultima esecuzione della cella 5. La compilazione riuscita è un buon esito, ma il controllo finale confermerà che i moduli sono importabili nel runtime corrente.
+**Esito:** setup CUDA di base verificato nel runtime Colab personale di Federico. Questo non certifica ancora il setup sui runtime degli altri collaboratori, che dovranno eseguire autonomamente le celle di setup.
 
 ### Notebook e Drive condiviso
 
@@ -86,17 +87,15 @@ Queste sono le attività previste dalla roadmap e le dipendenze che servono al w
 
 ## 4. Prossimi passi del ruolo A
 
-1. Eseguire il controllo finale degli import CUDA dopo l'ultima compilazione della cella 5.
-2. Verificare in Colab la struttura effettiva del repository e del Drive, senza avviare training.
-3. Allineare gli entry point e `pose_estimation.py` alle funzioni di `common.paths` e al contratto dati.
-4. Rendere espliciti il percorso del dataset, il checkpoint LoFTR, la cartella dello splat e il numero di iterazione dello splat, evitando percorsi relativi impliciti e valori fissi non configurabili.
-5. Copiare lo snapshot dell'ambiente nel Drive condiviso, se utile al team, senza inserire nel repository dataset, checkpoint, splat o immagini generate.
-6. Quando Marco avrà caricato i dati, verificare la presenza dei file e lanciare il primo esperimento controllato su `02Unicorn`.
+1. Verificare in Colab la struttura effettiva del repository e del Drive, senza avviare training.
+2. Allineare gli entry point e `pose_estimation.py` alle funzioni di `common.paths` e al contratto dati.
+3. Rendere espliciti il percorso del dataset, il checkpoint LoFTR, la cartella dello splat e il numero di iterazione dello splat, evitando percorsi relativi impliciti e valori fissi non configurabili.
+4. Copiare lo snapshot dell'ambiente nel Drive condiviso, se utile al team, senza inserire nel repository dataset, checkpoint, splat o immagini generate.
+5. Quando Marco avrà caricato i dati, verificare la presenza dei file e lanciare il primo esperimento controllato su `02Unicorn`.
 
 ## 5. Stato delle dipendenze
 
 - **Completato da A:** setup CUDA nel runtime personale e compilazione delle due estensioni tramite la cella 5 aggiornata.
-- **Da verificare da A:** controllo finale degli import dopo l'ultima compilazione.
 - **Autonomo per A:** pulizia notebook, analisi e correzione dei percorsi, controlli statici e test che non richiedono i dati.
 - **In attesa di Marco:** disponibilità di MAD-Sim e del checkpoint LoFTR sul Drive condiviso.
 - **Non ancora completato:** training 3DGS, stima pose e valutazione end-to-end su `02Unicorn`.
