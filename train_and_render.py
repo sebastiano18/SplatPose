@@ -90,7 +90,7 @@ if config["train"] != 0:
     start.record()
     
     # Set up command line argument parser
-    training_args = ["-w", "--eval", "-s", data_path, "-m", result_dir, "--iterations", str(config["3dgs_iters"]), "--sh_degree", "0"]
+    training_args = ["-w", "--eval", "-s", str(data_path), "-m", str(result_dir), "--iterations", str(config["3dgs_iters"]), "--sh_degree", "0"]
     print("training args: ", training_args)
     parser = ArgumentParser(description="3DGS Training script parameters")
     lp = ModelParams(parser)
