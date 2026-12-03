@@ -79,6 +79,17 @@ Eseguito in Colab un controllo in sola lettura della struttura sotto `SPLATPOSE_
 
 **Esito:** i percorsi sono corretti, ma i dati richiesti non sono ancora stati caricati nel Drive condiviso. Non avviare training o pose estimation su dati reali finché MAD-Sim e il checkpoint richiesto non saranno disponibili. La disponibilità di `MAD-Sim_3dgs` e `MAD-Sim_Subsets` va verificata dopo il caricamento/preparazione da parte di Marco.
 
+### Ispezione diretta della root Drive condivisa — 3 dicembre 2026
+
+Eseguita un'ulteriore ispezione in sola lettura della root configurata in `SPLATPOSE_ROOT`.
+
+- La root `/content/drive/MyDrive/SplatPose_shared` esiste.
+- Contiene il notebook `00_setup_colab_splatpose.ipynb` e le directory `data/`, `detector/`, `runs/`, `splats/`, `synthetic/`.
+- L'enumerazione di `data/` non ha restituito alcun elemento: la directory risulta vuota.
+- Questo conferma che il Drive è montato e il percorso root è corretto; i dataset e il checkpoint non sono semplicemente collocati in una sottocartella con un nome differente all'interno di `data/`.
+
+**Esito:** nessuna correzione di percorso necessaria. Resta in attesa il caricamento/preparazione dei dati da parte di Marco. Non creare directory vuote come sostituto dei dataset e non avviare la pipeline.
+
 ### Primo allineamento di `train_and_pose_est.py` — 3 dicembre 2026
 
 - Il dataset di default viene ora risolto tramite `paths.mad_subsets_dir() / "0.8_0" / "pose"`; resta disponibile `-data_path` come override esplicito.
