@@ -68,7 +68,15 @@ Eseguito in Colab un controllo in sola lettura della struttura sotto `SPLATPOSE_
 
 **Esito:** i percorsi sono corretti, ma i dati richiesti non sono ancora stati caricati nel Drive condiviso. Non avviare training o pose estimation su dati reali finché MAD-Sim e il checkpoint richiesto non saranno disponibili. La disponibilità di `MAD-Sim_3dgs` e `MAD-Sim_Subsets` va verificata dopo il caricamento/preparazione da parte di Marco.
 
-## 2. Analisi della pipeline e punti da sistemare
+### Primo allineamento di `train_and_pose_est.py` — 3 dicembre 2026
+
+- Il dataset di default viene ora risolto tramite `paths.mad_subsets_dir() / "0.8_0" / "pose"`; resta disponibile `-data_path` come override esplicito.
+- L'output del modello 3DGS viene ora indirizzato a `paths.splat_dir(run_name, classe)`, con nome run configurabile tramite `-run_name` e default `<prefix>_s<seed>`.
+- Lo script rifiuta classi fuori da `paths.CLASSES` e interrompe l'esecuzione con un errore esplicito se la directory dati della classe non esiste.
+- La logica di training 3DGS, i parametri (incluse iterazioni e SH degree 0) e il calcolo delle metriche esistenti sono stati mantenuti.
+
+**Limite ancora aperto:** `evaluate_pose_estimation()` continua a scegliere internamente il dataset `MAD-Sim_Subsets/0.8_0/` con percorso relativo e il caricamento LoFTR continua a usare il checkpoint legacy hardcoded. Questi passaggi non sono ancora allineati a `SPLATPOSE_ROOT`; quindi questa modifica non rende ancora eseguibile l'intera pipeline. Il nuovo script non è ancora stato eseguito end-to-end perché i dati non sono presenti sul Drive.
+
 
 Sono stati esaminati `train_and_pose_est.py`, `train_and_render.py`, `pose_estimation.py`, `utils_pose_est.py` e `common/paths.py`.
 
@@ -113,7 +121,7 @@ Il contratto dati prevede MAD-Sim e il checkpoint LoFTR nel Drive condiviso sott
 ## 4. Prossimi passi del ruolo A
 
 1. Verificare la presenza effettiva e la struttura dei dataset e del checkpoint sul Drive condiviso, senza avviare training finché i dati necessari non sono disponibili.
-2. Allineare gli entry point e `pose_estimation.py` alle funzioni di `common.paths` e al contratto dati.
+2. Completare l'allineamento di `evaluate_pose_estimation()` in `pose_estimation.py` e del caricamento LoFTR in `utils_pose_est.py` alle funzioni di `common.paths`.
 3. Rendere espliciti il percorso del dataset, il checkpoint LoFTR, la cartella dello splat e il numero di iterazione dello splat, evitando percorsi relativi impliciti e valori fissi non configurabili.
 4. Copiare lo snapshot dell'ambiente nel Drive condiviso, se utile al team, senza inserire nel repository dataset, checkpoint, splat o immagini generate.
 5. Quando Marco avrà caricato i dati, verificare la presenza dei file e lanciare il primo esperimento controllato su `02Unicorn`.
@@ -122,7 +130,8 @@ Il contratto dati prevede MAD-Sim e il checkpoint LoFTR nel Drive condiviso sott
 
 - **Completato da A:** setup CUDA nel runtime personale, compilazione e verifica delle due estensioni.
 - **Completato da A:** estensione di `common.paths.py`, verifica dei percorsi in Colab e test automatici `tests/test_common.py` (18 passed).
-- **Autonomo per A:** allineamento degli entry point e di `pose_estimation.py` ai percorsi centralizzati; controlli statici e test che non richiedono i dati.
+- **Completato parzialmente da A:** primo allineamento di `train_and_pose_est.py` per dataset di training e destinazione dello splat.
+- **Autonomo per A:** completare l'allineamento di `pose_estimation.py` e `utils_pose_est.py`; aggiungere test statici/unitari per i percorsi e i controlli di input.
 - **In attesa di Marco:** caricamento di MAD-Sim e del checkpoint LoFTR sul Drive condiviso; preparazione e conferma della struttura degli output `MAD-Sim_3dgs` e dei subset. Il controllo Colab del 3 dicembre ha confermato che queste cartelle non sono ancora presenti.
 - **Non ancora completato:** training 3DGS, stima pose e valutazione end-to-end su `02Unicorn`.
 
