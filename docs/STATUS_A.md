@@ -25,6 +25,8 @@
 - Preparato il notebook `00_setup_colab_splatpose.ipynb` per diagnostica, clone del branch, collegamento a Drive, installazione delle sole dipendenze mancanti, compilazione e verifica delle estensioni.
 - Collegato il Drive condiviso e impostato `SPLATPOSE_ROOT=/content/drive/MyDrive/SplatPose_shared`.
 - Verificato che `common.paths.root()` restituisca la root condivisa e che le classi configurate siano `02Unicorn`, `03Mallard`, `07Owl`, `16Cat`.
+- Esteso `common/paths.py` con funzioni centralizzate per `data/`, `MAD-Sim_3dgs/`, `MAD-Sim_Subsets/` e `data/loftr/indoor_ds_new.ckpt`, mantenendo `mad_dir()` per il dataset originale.
+- Aggiunto in `tests/test_common.py` un test che controlla i percorsi restituiti dalle nuove funzioni usando una root temporanea. Il test è stato scritto ma non ancora eseguito.
 - Generato uno snapshot dell'ambiente (`colab_runtime_freeze.txt` e `colab_runtime.json`) nella cartella locale `/content/SplatPose/envs/`. Lo snapshot non è ancora stato copiato nel Drive condiviso.
 
 ### Istruzioni per il team: come usare il notebook Colab condiviso
@@ -87,7 +89,7 @@ Queste sono le attività previste dalla roadmap e le dipendenze che servono al w
 
 ## 4. Prossimi passi del ruolo A
 
-1. Verificare in Colab la struttura effettiva del repository e del Drive, senza avviare training.
+1. Eseguire i test aggiornati di `common.paths` e verificare in Colab la struttura effettiva del repository e del Drive, senza avviare training.
 2. Allineare gli entry point e `pose_estimation.py` alle funzioni di `common.paths` e al contratto dati.
 3. Rendere espliciti il percorso del dataset, il checkpoint LoFTR, la cartella dello splat e il numero di iterazione dello splat, evitando percorsi relativi impliciti e valori fissi non configurabili.
 4. Copiare lo snapshot dell'ambiente nel Drive condiviso, se utile al team, senza inserire nel repository dataset, checkpoint, splat o immagini generate.
