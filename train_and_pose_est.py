@@ -18,7 +18,7 @@ classnames = ["01Gorilla", "02Unicorn", "03Mallard", "04Turtle", "05Whale", "06B
 pre_parser = ArgumentParser(description="Parameters of the LEGO training run")
 pre_parser.add_argument("-k", metavar="K", type=int, help="number of pose estimation steps", default=175)
 pre_parser.add_argument("-c", "-classname", metavar="c", type=str, help="current class to run experiments on",
-                        default="01Gorilla")
+                        default="02Unicorn")
 pre_parser.add_argument("-wandb_config", metavar="WC", type=str, help="the wandb config to use", default="None")
 pre_parser.add_argument("-p", "-prefix", metavar="pf", type=str, help="prefix for the wandb run name", default="to_delete")
 pre_parser.add_argument("-seed", type=int, help="seed for random behavior", default=0)
@@ -26,11 +26,18 @@ pre_parser.add_argument("-gauss_iters", type=int, help="number of training itera
 pre_parser.add_argument("-wandb", type=int, help="whether we track with wandb", default=0)
 pre_parser.add_argument("-train", type=int, help="whether we train or look for a saved model", default=1)
 pre_parser.add_argument(
+    "-subset",
+    type=str,
+    choices=("0.2_0", "0.5_0"),
+    required=True,
+    help="subset pose-estimation prepared by Marco (select explicitly; no data are regenerated)",
+)
+pre_parser.add_argument(
     "-data_path",
     type=str,
     default=None,
-    help=("optional override for the pose subset root; by default uses "
-          "$SPLATPOSE_ROOT/data/MAD-Sim_Subsets/0.8_0/pose"),
+    help=("optional override for the pose subset root; must contain "
+          "<class>/train, <class>/test and transforms_*.json"),
 )
 pre_parser.add_argument(
     "-run_name",
@@ -57,14 +64,14 @@ if config["classname"] not in paths.CLASSES:
         f"Classi ammesse: {', '.join(paths.CLASSES)}"
     )
 
-# Keep the original subset layout: <subset-root>/<class>.
+# DatasetPose expects <dataset-root>/<class>; Marco's layout is <subset>/pose/<class>.
 if lego_args.data_path is None:
-    data_base_dir = paths.mad_subsets_dir() / "0.8_0" / "pose"
+    data_base_dir = paths.mad_subsets_dir() / lego_args.subset / "pose"
 else:
     data_base_dir = Path(lego_args.data_path).expanduser()
 
 data_path = data_base_dir / config["classname"]
-run_name = lego_args.run_name or f"{config['prefix']}_s{config['seed']}"
+run_name = lego_args.run_name or f"{config['prefix']}_{lego_args.subset}_s{config['seed']}"
 result_dir = paths.splat_dir(run_name, config["classname"])
 
 config["datadir"] = str(data_base_dir)
@@ -123,7 +130,7 @@ return_dict = evaluate_pose_estimation(
     model_dir_location=str(result_dir),
     k=int(config["k"]),
     verbose=True,
-    data_dir=paths.mad_subsets_dir() / "0.8_0",
+    data_dir=data_base_dir,
     iteration=int(config["3dgs_iters"]),
 )
 
