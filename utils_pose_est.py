@@ -636,7 +636,7 @@ class DatasetPose(Dataset):
                 continue
             self.images.append(i_path)
             self.labels.append(0)
-        self.images.sort(key=lambda x:int(x.split("_")[-1].split(".")[0]))
+        self.images.sort(key=lambda x: int(os.path.splitext(os.path.basename(x))[0]))
         if self.width is None:
             with Image.open(os.path.join(self.images[0])) as img:
                 self.width, self.height = img.size
