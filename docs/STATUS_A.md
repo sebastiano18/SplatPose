@@ -277,3 +277,14 @@ Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Pr
 - Il modulo `plyfile` viene importato da `/usr/local/lib/python3.13/dist-packages/plyfile.py`.
 
 **Esito:** le due dipendenze prima mancanti sono ora installate e gli import sono riusciti. Restano da verificare il caricamento effettivo del checkpoint LoFTR, la configurazione e gli eventuali pesi del modello PAD/EfficientNet, oltre allo spazio di output. Nessun training è stato avviato.
+
+
+### Compatibilità LoFTR/Kornia e checkpoint — 4 dicembre 2026 (14:56 UTC)
+
+- Nel clone Colab `/content/SplatPose-A1`, aggiornato localmente `PAD_utils/utils/fine_matching.py`: l'import `from kornia.utils.grid import create_meshgrid` è stato sostituito con `from kornia.geometry import create_meshgrid`, API non deprecata disponibile in Kornia 0.9.2.
+- Installata e verificata la dipendenza `yacs`, richiesta da `PAD_utils/utils/cvpr_ds_config.py`.
+- Import di `PAD_utils.loftr` riuscito dopo la correzione e l'installazione di YACS.
+- Checkpoint `data/loftr/indoor_ds_new.ckpt` presente; caricamento CPU dello state dict riuscito e `load_state_dict` completato senza errori.
+- Modello LoFTR inizializzato in modalità eval e trasferito correttamente su `cuda:0`.
+
+**Esito:** LoFTR e il relativo checkpoint sono verificati nel runtime corrente. La modifica Kornia è al momento locale al clone Colab e non è ancora committata. Resta da inizializzare/verificare il modello PAD/EfficientNet-B4 e controllare i relativi pesi prima di qualsiasi training.
