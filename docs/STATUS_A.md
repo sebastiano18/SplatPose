@@ -323,3 +323,21 @@ Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Pr
 **Limiti della verifica:** la corrispondenza per indice è stata verificata con una cella diagnostica su Drive; non è ancora stato eseguito il caricamento effettivo di `DatasetPose` dopo la correzione, né un test end-to-end di pose estimation. Il training resta non avviato.
 
 **Prossimo passo:** aggiornare il clone Colab dal branch A1 e verificare il caricamento reale di `DatasetPose` sulle quattro classi, controllando lunghezza, primi/ultimi nomi e shape delle immagini/pose prima di procedere.
+
+
+### Verifica effettiva dei loader MAD-Sim e dei subset pose — 4 dicembre 2026 (15:27 UTC)
+
+- Aggiornato il clone Colab /content/SplatPose-A1 con fast-forward fino a e917af2; il branch locale e origin/a/A1-colab-environment risultano allineati. Le modifiche locali a PAD_utils/utils/fine_matching.py e ai submodule sono state preservate.
+- Eseguito il caricamento effettivo di DefectDataset sul MAD-Sim originale per tutte le quattro classi:
+  - 02Unicorn: train 210, test 242, frame train 210.
+  - 03Mallard: train 210, test 237, frame train 210.
+  - 07Owl: train 210, test 230, frame train 210.
+  - 16Cat: train 210, test 343, frame train 210.
+- Eseguito il caricamento effettivo di DatasetPose per tutte le quattro classi e per entrambi i subset:
+  - 0.2_0: 42 train e 168 test per classe; 42 frame train.
+  - 0.5_0: 105 train e 105 test per classe; 105 frame train.
+- Per entrambi i subset e tutte le classi, il campionamento di un elemento train e test è riuscito. Le immagini hanno shape (3, 800, 800) e le pose shape (7,).
+
+**Esito:** i loader reali MAD-Sim originale e subset pose sono stati eseguiti con successo nel runtime Colab aggiornato. Conteggi, frame e shape corrispondono alle dimensioni attese. I conteggi test del MAD-Sim originale variano per classe in base ai dati presenti e sono stati registrati sopra; non indicano un errore del loader.
+
+**Ancora da verificare prima del primo run:** corrispondenza e presenza delle maschere ground_truth per tutte le classi; robustezza di main_pose_estimation sul test set (in particolare il codice che stampa i primi cinque elementi); preflight completo degli output e degli argomenti del run. Nessun training 3DGS, pose estimation su dati reali o valutazione PAD end-to-end è stato avviato.
