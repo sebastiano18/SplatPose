@@ -268,3 +268,12 @@ Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Pr
 5. in seguito eseguire separatamente `train_and_pose_est.py` per `0.2_0` e `0.5_0`, registrando il subset nel nome di ogni run.
 
 > La disponibilità dei dati e il superamento degli smoke test CUDA non equivalgono alla riproduzione end-to-end: il primo training reale deve ancora essere eseguito e valutato.
+
+
+### Verifica dipendenze aggiuntive per il primo run — 4 dicembre 2026 (14:53 UTC)
+
+- Installati nel runtime Colab corrente i pacchetti `kornia` e `plyfile`.
+- Verificati gli import `kornia`, `plyfile`, `PlyData` e `PlyElement`; versioni/ambiente rilevati: Kornia 0.9.2, PyTorch 2.14.1+cu130, CUDA disponibile.
+- Il modulo `plyfile` viene importato da `/usr/local/lib/python3.13/dist-packages/plyfile.py`.
+
+**Esito:** le due dipendenze prima mancanti sono ora installate e gli import sono riusciti. Restano da verificare il caricamento effettivo del checkpoint LoFTR, la configurazione e gli eventuali pesi del modello PAD/EfficientNet, oltre allo spazio di output. Nessun training è stato avviato.
