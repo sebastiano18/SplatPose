@@ -167,7 +167,7 @@ def evaluate_pose_estimation(cur_class, model_dir_location, k=150, verbose=False
 
     
     if data_dir is None:
-        data_dir = paths.mad_subsets_dir() / "0.8_0" if cur_class in paths.CLASSES else Path("nerf_synthetic")
+        data_dir = paths.mad_subsets_dir() / "0.5_0" / "pose" if cur_class in paths.CLASSES else Path("nerf_synthetic")
     else:
         data_dir = Path(data_dir).expanduser()
 
