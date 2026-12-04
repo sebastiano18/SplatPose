@@ -178,3 +178,36 @@ Non è stata introdotta una modifica artificiale a `pose_estimation.py`: il comp
 - **Non ancora completato:** training 3DGS, stima pose e valutazione end-to-end su `02Unicorn`.
 
 > Questo aggiornamento documenta soltanto ciò che è stato verificato e le attività pianificate. La compilazione delle estensioni e il superamento dei test dei percorsi non equivalgono alla riproduzione end-to-end di SplatPose.
+
+
+---
+
+## Decisione sui subset e allineamento della pose estimation — 4 dicembre 2026
+
+**Decisione operativa condivisa:** per proseguire si utilizzano i subset già caricati da Marco, `0.2_0` e `0.5_0`. Non si attende `0.8_0`, non si rigenerano i subset e non si modificano i dati condivisi. I due split restano configurazioni sperimentali distinte: ogni run deve riportare esplicitamente quale subset usa.
+
+### Correzioni al codice
+
+- `train_and_pose_est.py` richiede ora `-subset 0.2_0` oppure `-subset 0.5_0`: la scelta non è implicita.
+- Il percorso predefinito è `$SPLATPOSE_ROOT/data/MAD-Sim_Subsets/<subset>/pose`, e l'eventuale `-data_path` sostituisce la root del dataset pose.
+- La stessa directory selezionata viene passata a `evaluate_pose_estimation`, evitando che training e valutazione leggano subset diversi.
+- Il nome run predefinito include il subset (`<prefix>_<subset>_s<seed>`) per evitare collisioni tra gli esperimenti.
+- La classe predefinita è stata corretta a `02Unicorn`, una delle quattro classi ammesse dal progetto.
+- Il default di `evaluate_pose_estimation` per le classi del progetto punta a `MAD-Sim_Subsets/0.5_0/pose`; il flusso di esperimento principale passa comunque il percorso selezionato in modo esplicito.
+
+### Distinzione delle sorgenti dati
+
+- `MAD-Sim_3dgs` resta il dataset preparato per il training/render dello splat nel flusso `train_and_render.py`.
+- `MAD-Sim_Subsets/<subset>/pose` è il dataset pose usato dal flusso quantitativo `train_and_pose_est.py` e dalla relativa valutazione.
+- La directory `ano` dei subset non viene usata da questo script.
+
+### Stato e verifiche ancora necessarie
+
+La modifica dei percorsi non equivale a una verifica end-to-end. Dopo l'aggiornamento del branch occorre:
+1. clonare/aggiornare il branch in un runtime Colab nuovo senza cancellare eventuali copie locali da preservare;
+2. eseguire compileall e l'intera suite pytest;
+3. verificare in sola lettura che entrambe le directory `0.2_0/pose` e `0.5_0/pose` contengano le quattro classi e i file attesi;
+4. ricostruire e verificare le estensioni CUDA nel runtime corrente;
+5. solo dopo questi controlli, avviare un primo run controllato su `02Unicorn`, con subset e nome run espliciti.
+
+Le sezioni precedenti che riportano l'assenza dei dati o l'attesa di `0.8_0` descrivono lo stato storico del 3 dicembre e sono superate da questa decisione e dall'inventario del Drive verificato il 3 dicembre.
