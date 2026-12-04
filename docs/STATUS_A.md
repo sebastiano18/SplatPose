@@ -310,3 +310,16 @@ Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Pr
   - `(1, 160, 14, 14)`
 
 **Esito:** forward del backbone PAD/EfficientNet-B4 verificato su GPU. La verifica riguarda il backbone isolato con input sintetico, non l'intera pipeline PAD né il training 3DGS/pose/anomaly detection. Prima del primo run resta da controllare il flusso completo, gli argomenti/dataset e la disponibilità degli artefatti di output.
+
+
+### Verifica allineamento MAD-Sim e correzione ordinamento DatasetPose — 4 dicembre 2026 (15:05 UTC)
+
+- Per tutte e quattro le classi (`02Unicorn`, `03Mallard`, `07Owl`, `16Cat`) verificati 210 file immagine nella directory `train/good` e 210 frame in `transforms.json`.
+- Verificato che gli indici numerici delle immagini (`000.png`–`209.png`) coincidono, in ordine, con gli indici numerici nei `file_path` dei 210 frame (`0.png`–`209.png`). Conteggi e ordine risultano coerenti in tutte le classi.
+- Individuato un bug in `DatasetPose`: il sort precedente estraeva l'indice assumendo un underscore nel nome del file e falliva sui nomi reali `000.png`, `001.png`, ecc.
+- Corretto `utils_pose_est.py` per ordinare usando il basename senza estensione: `int(os.path.splitext(os.path.basename(x))[0])`.
+- Commit pubblicato su `a/A1-colab-environment`: `860d32da2a5e9e76cdfb5c36fe36d9e76f3ae0cb` (`fix: sort pose images by numeric filename`).
+
+**Limiti della verifica:** la corrispondenza per indice è stata verificata con una cella diagnostica su Drive; non è ancora stato eseguito il caricamento effettivo di `DatasetPose` dopo la correzione, né un test end-to-end di pose estimation. Il training resta non avviato.
+
+**Prossimo passo:** aggiornare il clone Colab dal branch A1 e verificare il caricamento reale di `DatasetPose` sulle quattro classi, controllando lunghezza, primi/ultimi nomi e shape delle immagini/pose prima di procedere.
