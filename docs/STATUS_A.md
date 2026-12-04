@@ -288,3 +288,13 @@ Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Pr
 - Modello LoFTR inizializzato in modalità eval e trasferito correttamente su `cuda:0`.
 
 **Esito:** LoFTR e il relativo checkpoint sono verificati nel runtime corrente. La modifica Kornia è al momento locale al clone Colab e non è ancora committata. Resta da inizializzare/verificare il modello PAD/EfficientNet-B4 e controllare i relativi pesi prima di qualsiasi training.
+
+
+### Inizializzazione backbone PAD/EfficientNet-B4 — 4 dicembre 2026 (14:57 UTC)
+
+- Letta `PAD_utils/config_effnet.yaml`: backbone `models.backbones.efficientnet_b4`, `pretrained: True`, `outblocks: [1, 5, 9, 21]`, `outstrides: [2, 4, 8, 16]` dopo `update_config`.
+- `ModelHelper(config.net)` ha inizializzato EfficientNet-B4 correttamente nel runtime Colab.
+- Scaricati i pesi pretrained `efficientnet-b4-6ed6700e.pth` (74.4 MB) dal repository EfficientNet-PyTorch; download completato.
+- Modello spostato su CUDA; 19,341,616 parametri; `next(model.parameters()).is_cuda == True`.
+
+**Esito:** inizializzazione del backbone verificata, inclusi download e caricamento dei pesi pretrained. Il forward del backbone non è ancora stato testato; non è stato avviato training PAD/3DGS.
