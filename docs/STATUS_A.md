@@ -341,3 +341,17 @@ Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Pr
 **Esito:** i loader reali MAD-Sim originale e subset pose sono stati eseguiti con successo nel runtime Colab aggiornato. Conteggi, frame e shape corrispondono alle dimensioni attese. I conteggi test del MAD-Sim originale variano per classe in base ai dati presenti e sono stati registrati sopra; non indicano un errore del loader.
 
 **Ancora da verificare prima del primo run:** corrispondenza e presenza delle maschere ground_truth per tutte le classi; robustezza di main_pose_estimation sul test set (in particolare il codice che stampa i primi cinque elementi); preflight completo degli output e degli argomenti del run. Nessun training 3DGS, pose estimation su dati reali o valutazione PAD end-to-end è stato avviato.
+
+
+### Verifica copertura maschere ground truth MAD-Sim — 4 dicembre 2026 (15:28 UTC)
+
+- Controllate in sola lettura tutte le immagini di test delle categorie anomale Burrs, Missing e Stains per le quattro classi del progetto.
+- Convenzione verificata: per ogni immagine `<stem><ext>` è presente la maschera `ground_truth/<categoria>/<stem>_mask<ext>`.
+- Conteggi verificati:
+  - 02Unicorn: Burrs 55, Missing 132, Stains 35; maschere mancanti 0.
+  - 03Mallard: Burrs 27, Missing 157, Stains 33; maschere mancanti 0.
+  - 07Owl: Burrs 41, Missing 115, Stains 44; maschere mancanti 0.
+  - 16Cat: Burrs 98, Missing 151, Stains 58; maschere mancanti 0.
+- Totale: 946 immagini anomale controllate, 0 maschere mancanti.
+
+**Esito:** copertura e naming delle maschere ground truth verificati per tutte le immagini anomale di test delle quattro classi. Il controllo è strutturale (esistenza dei file), non una validazione del contenuto/pixel delle maschere. Nessun file è stato modificato e nessun training è stato avviato.
