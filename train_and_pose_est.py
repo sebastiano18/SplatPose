@@ -43,7 +43,7 @@ pre_parser.add_argument(
     "-run_name",
     type=str,
     default=None,
-    help="shared artifact run name; default: <prefix>_s<seed>",
+    help="shared artifact run name; default: <prefix>_<subset>_s<seed>",
 )
 
 
