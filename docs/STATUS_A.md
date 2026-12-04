@@ -298,3 +298,15 @@ Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Pr
 - Modello spostato su CUDA; 19,341,616 parametri; `next(model.parameters()).is_cuda == True`.
 
 **Esito:** inizializzazione del backbone verificata, inclusi download e caricamento dei pesi pretrained. Il forward del backbone non è ancora stato testato; non è stato avviato training PAD/3DGS.
+
+
+### Forward PAD/EfficientNet-B4 su CUDA — 4 dicembre 2026 (14:58 UTC)
+
+- Eseguito forward di `ModelHelper` con input sintetico `torch.randn(1, 3, 224, 224)` su CUDA e `torch.no_grad()`.
+- Output: lista di quattro feature map, tutte su `cuda:0` e con valori finiti:
+  - `(1, 24, 112, 112)`
+  - `(1, 32, 56, 56)`
+  - `(1, 56, 28, 28)`
+  - `(1, 160, 14, 14)`
+
+**Esito:** forward del backbone PAD/EfficientNet-B4 verificato su GPU. La verifica riguarda il backbone isolato con input sintetico, non l'intera pipeline PAD né il training 3DGS/pose/anomaly detection. Prima del primo run resta da controllare il flusso completo, gli argomenti/dataset e la disponibilità degli artefatti di output.
