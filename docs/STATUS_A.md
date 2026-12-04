@@ -211,3 +211,60 @@ La modifica dei percorsi non equivale a una verifica end-to-end. Dopo l'aggiorna
 5. solo dopo questi controlli, avviare un primo run controllato su `02Unicorn`, con subset e nome run espliciti.
 
 Le sezioni precedenti che riportano l'assenza dei dati o l'attesa di `0.8_0` descrivono lo stato storico del 3 dicembre e sono superate da questa decisione e dall'inventario del Drive verificato il 3 dicembre.
+
+
+---
+
+## Stato operativo e verifica Colab aggiornata — 4 dicembre 2026 (14:50 UTC)
+
+### Ambiente e dati verificati nel runtime corrente
+
+- Runtime Colab: Python 3.13.16, PyTorch 2.14.1+cu130, CUDA 13.0, GPU NVIDIA Tesla T4 (compute capability 7.5, circa 14,56 GiB VRAM).
+- `simple-knn` compilato e installato nel clone `/content/SplatPose-A1`; import riuscito e smoke test `distCUDA2` su 32 punti CUDA superato, con output `(32,)` e valori finiti.
+- `diff-gaussian-rasterization` compilato e installato nello stesso clone; import riuscito e smoke test del rasterizer su una scena artificiale superato: immagine RGB `(3, 32, 32)` e radii `(1,)`.
+- Per compilare il rasterizer è stata applicata una modifica locale al submodule `diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.h`: include di `<cstddef>` e `<cstdint>` e qualificazione dei tipi standard con `std::`. La modifica è locale al runtime/clone e non è stata committata né pubblicata. Se il runtime viene ricreato, sarà necessario riapplicarla prima di ricompilare, a meno che venga successivamente resa riproducibile nel setup.
+- Google Drive montato correttamente. `SPLATPOSE_ROOT=/content/drive/MyDrive/SplatPose_shared` configurato dopo aver verificato che la root esista.
+- Verificati come presenti: `data/MAD-Sim`, `data/MAD-Sim_3dgs`, `data/MAD-Sim_Subsets/0.2_0/pose`, `data/MAD-Sim_Subsets/0.5_0/pose`, `data/loftr/indoor_ds_new.ckpt`, `splats/`, `runs/`, `synthetic/`, `detector/`.
+
+### Inventario delle immagini e dei file pose
+
+- In `MAD-Sim_3dgs`, per ognuna delle classi `02Unicorn`, `03Mallard`, `07Owl`, `16Cat`: 210 immagini train, 10 immagini test, `transforms_train.json` e `transforms_test.json` presenti.
+- Nel subset `0.2_0/pose`, per ciascuna classe: 42 immagini train e 168 test; entrambi i file transforms presenti.
+- Nel subset `0.5_0/pose`, per ciascuna classe: 105 immagini train e 105 test; entrambi i file transforms presenti.
+- Decisione invariata: utilizzare i dati già caricati da Marco, mantenere distinti `0.2_0` e `0.5_0`, non generare `0.8_0` e non rigenerare gli split.
+
+### Verifiche software sul clone A1
+
+- Clone attivo: `/content/SplatPose-A1`, branch `a/A1-colab-environment`, HEAD noto `5683b8b` prima delle prove CUDA.
+- Suite automatica: 18 test superati nel clone A1 (8,65 s, prima del ripristino del runtime GPU).
+- Nel runtime GPU corrente, entrambe le estensioni CUDA sono state compilate, importate ed eseguite con smoke test dedicati.
+- Queste prove verificano ambiente, compilazione e operazioni CUDA isolate; non costituiscono ancora un'esecuzione end-to-end di SplatPose.
+
+### Ispezione di `train_and_render.py` e parametri del primo run
+
+Il flusso `train_and_render.py`:
+- usa per default `$SPLATPOSE_ROOT/data/MAD-Sim_3dgs` come root del dataset 3DGS;
+- salva lo splat in `$SPLATPOSE_ROOT/splats/<run_name>/<classe>/`;
+- usa per default la classe `02Unicorn`, il prefisso `to_delete`, seed `0`, `k=175` e `gauss_iters=30000`;
+- esegue il training per default (`-train 1`) e non attiva Weights & Biases per default (`-wandb 0`);
+- dopo il training chiama `main_pose_estimation` sul MAD-Sim originale (`paths.mad_dir()`), usando la stessa iterazione configurata per il training;
+- prosegue poi con la valutazione PAD/anomaly detection.
+
+Non è stato ancora avviato alcun training né alcuna valutazione end-to-end. Prima del primo run occorre definire un nome univoco e controllare che le dipendenze/checkpoint della fase PAD siano disponibili. Non ridurre arbitrariamente le 30.000 iterazioni nel run sperimentale: un eventuale smoke run a iterazioni ridotte va identificato chiaramente come test tecnico e non confrontato con i risultati sperimentali.
+
+### Stato aggiornato e prossime attività
+
+**Completato:** setup CUDA nel runtime corrente; build e smoke test delle due estensioni; Drive montato; dataset e checkpoint presenti; inventario immagini/transforms verificato per le quattro classi e per entrambi i subset pose; 18 test automatici già superati sul clone A1.
+
+**In corso:** preparazione del primo esperimento end-to-end controllato su `02Unicorn`, mantenendo distinti il flusso `train_and_render.py` e il flusso quantitativo `train_and_pose_est.py`.
+
+**Non ancora eseguito:** training 3DGS, pose estimation LoFTR su dati reali, valutazione PAD e produzione di artefatti sperimentali.
+
+**Prossimi passi:**
+1. verificare da Colab la presenza delle dipendenze e dei pesi richiesti dalla fase PAD e controllare che i percorsi MAD-Sim e LoFTR siano leggibili;
+2. scegliere un `-run_name` univoco per `02Unicorn` e verificare lo spazio disponibile nella cartella di output;
+3. eseguire il primo run controllato di `train_and_render.py`, senza sovrascrivere artefatti condivisi;
+4. verificare i file generati e gli output della pose estimation prima di estendere il lavoro alle altre tre classi;
+5. in seguito eseguire separatamente `train_and_pose_est.py` per `0.2_0` e `0.5_0`, registrando il subset nel nome di ogni run.
+
+> La disponibilità dei dati e il superamento degli smoke test CUDA non equivalgono alla riproduzione end-to-end: il primo training reale deve ancora essere eseguito e valutato.
